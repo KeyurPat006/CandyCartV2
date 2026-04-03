@@ -431,45 +431,35 @@
 </section>
 
 <!-- PRICING -->
-<section id="pricing" style="background: var(--cream);">
-  <div class="section-label">Packages</div>
-  <h2 class="section-heading">Simple Pricing</h2>
-  <p class="section-sub">Cart-only rental — you supply the goodies, we supply the stage.</p>
-  <div class="pricing-cards">
-    <div class="p-card">
-      <div class="p-tier">Pickup</div>
-      <div class="p-price">5</div>
-      <div class="p-desc">You collect and return the cart at your convenience.</div>
+<section id="pricing" style="background: var(--cream); text-align: center;">
+  <div class="section-label">Pricing</div>
+  <h2 class="section-heading">Custom Quotes for Every Event</h2>
+  <p class="section-sub" style="margin: 0 auto 2.5rem;">Every event is different — reach out and we'll put together a quote that works for you.</p>
+  <div style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-top: 1rem;">
+    <div class="p-card" style="max-width: 280px; text-align: left;">
+      <div class="p-tier">Pickup Option</div>
+      <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🛍️</div>
+      <div class="p-desc" style="margin-bottom: 1rem;">You collect and return the cart at your convenience.</div>
       <ul class="p-features">
         <li>Cart rental for 1 day</li>
-        <li>You pick up & return</li>
-        <li>Damage deposit required</li>
+        <li>You pick up &amp; return</li>
         <li>Available 7 days/week</li>
       </ul>
     </div>
-    <div class="p-card featured">
+    <div class="p-card featured" style="max-width: 280px; text-align: left;">
       <div class="featured-tag">Most Popular</div>
-      <div class="p-tier">Delivery</div>
-      <div class="p-price">25</div>
-      <div class="p-desc">We deliver, set up, and pick up after your event.</div>
+      <div class="p-tier">Delivery Option</div>
+      <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🚚</div>
+      <div class="p-desc" style="margin-bottom: 1rem;">We deliver, set up, and pick up after your event.</div>
       <ul class="p-features">
-        <li>Cart rental for 1 day</li>
-        <li>Delivery & pickup included</li>
+        <li>Delivery &amp; pickup included</li>
         <li>We handle setup on-site</li>
-        <li>Within 20 miles</li>
+        <li>Serving Central Florida</li>
       </ul>
     </div>
-    <div class="p-card">
-      <div class="p-tier">Add-Ons</div>
-      <div class="p-price" style="font-size:1.6rem; padding-top:0.4rem;">Extras</div>
-      <div class="p-desc">Customize your rental to fit your event perfectly.</div>
-      <ul class="p-features">
-        <li>Weekend rate +5</li>
-        <li>Extra mileage +5–25</li>
-        <li>Rush booking +0</li>
-        <li>Multi-day rental +0/day</li>
-      </ul>
-    </div>
+  </div>
+  <div style="margin-top: 2.5rem;">
+    <a href="#contact" class="btn-primary" style="font-size: 0.9rem; padding: 1rem 2.5rem;">Contact Us for Pricing ❖</a>
   </div>
 </section>
 
@@ -478,12 +468,12 @@
   <div class="section-label" style="color:var(--blush)">Get In Touch</div>
   <h2 class="section-heading">Book Your Cart</h2>
   <p class="section-sub">Fill out the form and we'll get back to you within 24 hours to confirm your date.</p>
-  <form class="contact-form" onsubmit="handleSubmit(event)">
-    <input type="text" placeholder="Your name" required>
-    <input type="tel" placeholder="Phone number" required>
-    <input type="email" placeholder="Email address" required class="full">
-    <input type="date" required>
-    <select required>
+  <form class="contact-form" onsubmit="handleSubmit(event)" id="booking-form">
+    <input type="text" name="name" placeholder="Your name" required>
+    <input type="tel" name="phone" placeholder="Phone number" required>
+    <input type="email" name="email" placeholder="Email address" required class="full">
+    <input type="date" name="event_date" required>
+    <select name="event_type" required>
       <option value="" disabled selected>Event type</option>
       <option>Wedding</option>
       <option>Quinceañera</option>
@@ -494,13 +484,15 @@
       <option>Corporate Event</option>
       <option>Other</option>
     </select>
-    <select class="full">
+    <select name="delivery_or_pickup" class="full">
       <option value="" disabled selected>Delivery or pickup?</option>
-      <option>Delivery (25)</option>
-      <option>Pickup (5)</option>
+      <option>Delivery ($125)</option>
+      <option>Pickup ($75)</option>
       <option>Not sure yet</option>
     </select>
-    <textarea class="full" placeholder="Tell us about your event — venue, city, any special requests..."></textarea>
+    <textarea name="message" class="full" placeholder="Tell us about your event — venue, city, any special requests..."></textarea>
+    <input type="hidden" name="_replyto" value="keyurcpatel006@gmail.com">
+    <input type="hidden" name="_subject" value="New Sweet Wheel Candy Cart Booking Request!">
     <div class="full" style="text-align:center">
       <button type="submit" class="btn-submit">Send My Request ✦</button>
     </div>
@@ -515,18 +507,47 @@
 </footer>
 
 <script>
-function handleSubmit(e) {
+async function handleSubmit(e) {
   e.preventDefault();
-  const btn = e.target.querySelector('.btn-submit');
-  btn.textContent = '✓ Request Sent!';
-  btn.style.background = '#a8d5a2';
-  btn.style.color = '#1a3d1a';
-  setTimeout(() => {
-    btn.textContent = 'Send My Request ✦';
-    btn.style.background = '';
-    btn.style.color = '';
-    e.target.reset();
-  }, 3000);
+  const form = e.target;
+  const btn = form.querySelector('.btn-submit');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
+  const data = new FormData(form);
+
+  try {
+    const res = await fetch('https://formspree.io/f/xeokvpwg', {
+      method: 'POST',
+      body: data,
+      headers: { 'Accept': 'application/json' }
+    });
+
+    if (res.ok) {
+      btn.textContent = '✓ Request Sent!';
+      btn.style.background = '#a8d5a2';
+      btn.style.color = '#1a3d1a';
+      form.reset();
+      setTimeout(() => {
+        btn.textContent = 'Send My Request ✦';
+        btn.style.background = '';
+        btn.style.color = '';
+        btn.disabled = false;
+      }, 4000);
+    } else {
+      throw new Error('Form error');
+    }
+  } catch {
+    btn.textContent = 'Something went wrong — try again';
+    btn.style.background = '#e24b4a';
+    btn.style.color = 'white';
+    btn.disabled = false;
+    setTimeout(() => {
+      btn.textContent = 'Send My Request ✦';
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 3000);
+  }
 }
 </script>
 </body>
